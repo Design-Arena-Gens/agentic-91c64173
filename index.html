@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pria Menggendong Puma</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        canvas {
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            background: white;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧑 Pria Menggendong Puma 🐆</h1>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="800" height="600"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="animatePuma()">Animasi Puma</button>
+            <button onclick="changeBackground()">Ganti Latar</button>
+            <button onclick="downloadImage()">Unduh Gambar</button>
+        </div>
+
+        <div class="description">
+            <p><strong>Ilustrasi digital:</strong> Seorang pria yang kuat menggendong seekor puma dengan penuh kasih sayang.</p>
+            <p>Puma tersebut terlihat tenang dan nyaman di gendongan sang pria.</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let bgIndex = 0;
+        let pumaOffset = 0;
+        let animating = false;
+
+        const backgrounds = [
+            { sky: '#87CEEB', ground: '#90EE90', name: 'Padang Rumput' },
+            { sky: '#FFE4B5', ground: '#DEB887', name: 'Gurun' },
+            { sky: '#4A5568', ground: '#2D3748', name: 'Malam' },
+            { sky: '#FFA07A', ground: '#98D8C8', name: 'Senja' }
+        ];
+
+        function drawScene() {
+            const bg = backgrounds[bgIndex];
+
+            // Background
+            ctx.fillStyle = bg.sky;
+            ctx.fillRect(0, 0, 800, 400);
+
+            ctx.fillStyle = bg.ground;
+            ctx.fillRect(0, 400, 800, 200);
+
+            // Sun/Moon
+            if (bgIndex === 2) {
+                ctx.fillStyle = '#F7DC6F';
+                ctx.beginPath();
+                ctx.arc(700, 80, 40, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.arc(700, 80, 50, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Clouds
+            drawCloud(150, 100);
+            drawCloud(500, 120);
+
+            // Mountains in background
+            drawMountain(100, 350, 200, 150);
+            drawMountain(300, 350, 250, 180);
+            drawMountain(550, 350, 180, 140);
+
+            // Man carrying puma
+            drawMan(350, 250 + pumaOffset);
+            drawPuma(380, 200 + pumaOffset);
+        }
+
+        function drawCloud(x, y) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.beginPath();
+            ctx.arc(x, y, 25, 0, Math.PI * 2);
+            ctx.arc(x + 25, y - 10, 30, 0, Math.PI * 2);
+            ctx.arc(x + 50, y, 25, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawMountain(x, y, width, height) {
+            ctx.fillStyle = '#8B7355';
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + width / 2, y - height);
+            ctx.lineTo(x + width, y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Snow cap
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.moveTo(x + width / 2, y - height);
+            ctx.lineTo(x + width / 2 - 20, y - height + 30);
+            ctx.lineTo(x + width / 2 + 20, y - height + 30);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawMan(x, y) {
+            // Legs
+            ctx.fillStyle = '#2C3E50';
+            ctx.fillRect(x + 15, y + 80, 15, 50);
+            ctx.fillRect(x + 40, y + 80, 15, 50);
+
+            // Shoes
+            ctx.fillStyle = '#34495E';
+            ctx.fillRect(x + 12, y + 125, 20, 10);
+            ctx.fillRect(x + 37, y + 125, 20, 10);
+
+            // Body
+            ctx.fillStyle = '#3498DB';
+            ctx.fillRect(x + 10, y + 30, 50, 55);
+
+            // Arms
+            ctx.strokeStyle = '#E8B4A0';
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.moveTo(x + 10, y + 40);
+            ctx.lineTo(x - 10, y + 60);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 60, y + 40);
+            ctx.lineTo(x + 85, y + 50);
+            ctx.stroke();
+
+            // Neck
+            ctx.fillStyle = '#E8B4A0';
+            ctx.fillRect(x + 25, y + 20, 20, 15);
+
+            // Head
+            ctx.fillStyle = '#F4C2A0';
+            ctx.beginPath();
+            ctx.arc(x + 35, y + 10, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hair
+            ctx.fillStyle = '#2C1810';
+            ctx.beginPath();
+            ctx.arc(x + 35, y + 5, 19, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(x + 28, y + 8, 3, 3);
+            ctx.fillRect(x + 39, y + 8, 3, 3);
+
+            // Smile
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x + 35, y + 12, 8, 0, Math.PI);
+            ctx.stroke();
+        }
+
+        function drawPuma(x, y) {
+            // Puma body
+            ctx.fillStyle = '#D4A574';
+
+            // Main body (reclining on man's arms)
+            ctx.beginPath();
+            ctx.ellipse(x + 30, y + 30, 45, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hind legs (dangling)
+            ctx.beginPath();
+            ctx.ellipse(x + 15, y + 55, 8, 18, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(x + 30, y + 58, 8, 18, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Front legs (over man's arm)
+            ctx.beginPath();
+            ctx.ellipse(x + 50, y + 45, 7, 15, 0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(x + 60, y + 42, 7, 15, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Paws
+            ctx.fillStyle = '#C4956A';
+            ctx.beginPath();
+            ctx.arc(x + 14, y + 72, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 29, y + 75, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 52, y + 59, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 62, y + 56, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Head
+            ctx.fillStyle = '#D4A574';
+            ctx.beginPath();
+            ctx.arc(x + 65, y + 20, 16, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ears
+            ctx.beginPath();
+            ctx.moveTo(x + 55, y + 12);
+            ctx.lineTo(x + 52, y + 5);
+            ctx.lineTo(x + 60, y + 10);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 75, y + 12);
+            ctx.lineTo(x + 78, y + 5);
+            ctx.lineTo(x + 70, y + 10);
+            ctx.fill();
+
+            // Inner ears
+            ctx.fillStyle = '#F5DEB3';
+            ctx.beginPath();
+            ctx.moveTo(x + 55, y + 11);
+            ctx.lineTo(x + 54, y + 7);
+            ctx.lineTo(x + 58, y + 10);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 75, y + 11);
+            ctx.lineTo(x + 76, y + 7);
+            ctx.lineTo(x + 72, y + 10);
+            ctx.fill();
+
+            // Snout
+            ctx.fillStyle = '#E8C9A0';
+            ctx.beginPath();
+            ctx.ellipse(x + 65, y + 24, 10, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nose
+            ctx.fillStyle = '#2C1810';
+            ctx.beginPath();
+            ctx.moveTo(x + 65, y + 22);
+            ctx.lineTo(x + 62, y + 26);
+            ctx.lineTo(x + 68, y + 26);
+            ctx.closePath();
+            ctx.fill();
+
+            // Eyes
+            ctx.fillStyle = '#228B22';
+            ctx.beginPath();
+            ctx.ellipse(x + 60, y + 18, 4, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x + 70, y + 18, 4, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pupils
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.ellipse(x + 60, y + 19, 2, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x + 70, y + 19, 2, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eye shine
+            ctx.fillStyle = '#FFF';
+            ctx.beginPath();
+            ctx.arc(x + 61, y + 17, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 71, y + 17, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Whiskers
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x + 55, y + 23);
+            ctx.lineTo(x + 40, y + 20);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 55, y + 25);
+            ctx.lineTo(x + 40, y + 25);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 75, y + 23);
+            ctx.lineTo(x + 90, y + 20);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 75, y + 25);
+            ctx.lineTo(x + 90, y + 25);
+            ctx.stroke();
+
+            // Tail
+            ctx.strokeStyle = '#D4A574';
+            ctx.lineWidth = 10;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x + 5, y + 35);
+            ctx.quadraticCurveTo(x - 10, y + 50, x - 5, y + 70);
+            ctx.stroke();
+
+            // Tail tip
+            ctx.fillStyle = '#2C1810';
+            ctx.beginPath();
+            ctx.ellipse(x - 5, y + 72, 6, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Spots
+            ctx.fillStyle = 'rgba(44, 24, 16, 0.3)';
+            ctx.beginPath();
+            ctx.arc(x + 25, y + 25, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 35, y + 30, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 40, y + 22, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function animatePuma() {
+            if (animating) return;
+            animating = true;
+
+            let count = 0;
+            const interval = setInterval(() => {
+                pumaOffset = Math.sin(count * 0.3) * 8;
+                drawScene();
+                count++;
+
+                if (count > 40) {
+                    clearInterval(interval);
+                    pumaOffset = 0;
+                    drawScene();
+                    animating = false;
+                }
+            }, 50);
+        }
+
+        function changeBackground() {
+            bgIndex = (bgIndex + 1) % backgrounds.length;
+            drawScene();
+        }
+
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.download = 'pria-menggendong-puma.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        // Initial draw
+        drawScene();
+    </script>
+</body>
+</html>
